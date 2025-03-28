@@ -56,7 +56,8 @@ defmodule ClientApp.MixProject do
     {:httpoison, "~> 1.8"},
       {:gettext, "~> 0.26"},
       {:dns_cluster, "~> 0.1.1"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:redix, "~> 1.3"},
     ]
   end
 

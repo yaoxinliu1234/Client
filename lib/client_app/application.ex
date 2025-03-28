@@ -8,15 +8,15 @@ defmodule ClientApp.Application do
   @impl true
   def start(_type, _args) do
     children = [
+      # Start the Telemetry supervisor
       ClientAppWeb.Telemetry,
-      {DNSCluster, query: Application.get_env(:client_app, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: ClientApp.PubSub},
-      # Start the Finch HTTP client for sending emails
-      {Finch, name: ClientApp.Finch},
-      {ClientApp.StatusStore, []},
-      # Start a worker by calling: ClientApp.Worker.start_link(arg)
-      # {ClientApp.Worker, arg},
-      # Start to serve requests, typically the last entry
+      # Start the ETS-based storage
+      ClientApp.ClientStorage,
+      # Start the Redis PubSub
+      ClientApp.RedisPubSub,
+      # Start the PubSub system
+      Supervisor.child_spec({Phoenix.PubSub, name: ClientApp.PubSub}, id: :client_app_pubsub),
+      # Start the Endpoint (http/https)
       ClientAppWeb.Endpoint
     ]
 
