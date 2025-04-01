@@ -1,0 +1,66 @@
+<div class="min-h-screen bg-gray-100 py-6 flex flex-col justify-center sm:py-12">
+  <div class="relative py-3 sm:max-w-xl sm:mx-auto">
+    <div class="relative px-4 py-10 bg-white shadow-lg sm:rounded-3xl sm:p-20">
+      <div class="max-w-md mx-auto">
+        <div class="divide-y divide-gray-200">
+          <div class="py-8 text-base leading-6 space-y-4 text-gray-700 sm:text-lg sm:leading-7">
+            <h2 class="text-2xl font-bold mb-8 text-center">Ticket Purchase</h2>
+
+            <%= if @flash["info"] do %>
+              <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                <%= @flash["info"] %>
+              </div>
+            <% end %>
+
+            <div class="space-y-6">
+              <div class="p-4 bg-blue-50 rounded-lg">
+                <h3 class="font-semibold text-blue-700 mb-4">Select Ticket Type</h3>
+                <div class="space-y-2">
+                  <button 
+                    phx-click="select_ticket"
+                    phx-value-ticket="general"
+                    class={"w-full p-3 rounded-lg text-left #{if @selected_ticket == "general", do: "bg-blue-500 text-white", else: "bg-white text-gray-700 hover:bg-blue-50"}"}>
+                    General Admission
+                  </button>
+                  <button 
+                    phx-click="select_ticket"
+                    phx-value-ticket="vip"
+                    class={"w-full p-3 rounded-lg text-left #{if @selected_ticket == "vip", do: "bg-blue-500 text-white", else: "bg-white text-gray-700 hover:bg-blue-50"}"}>
+                    VIP Pass
+                  </button>
+                </div>
+              </div>
+
+              <%= if @selected_ticket do %>
+                <div class="p-4 bg-green-50 rounded-lg">
+                  <h3 class="font-semibold text-green-700 mb-4">Quantity</h3>
+                  <div class="flex items-center space-x-4">
+                    <button 
+                      phx-click="update_quantity"
+                      phx-value-quantity={@quantity - 1}
+                      class="px-3 py-1 bg-white rounded-lg border border-gray-300 hover:bg-gray-50">
+                      -
+                    </button>
+                    <span class="text-lg font-medium"><%= @quantity %></span>
+                    <button 
+                      phx-click="update_quantity"
+                      phx-value-quantity={@quantity + 1}
+                      class="px-3 py-1 bg-white rounded-lg border border-gray-300 hover:bg-gray-50">
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <button 
+                  phx-click="purchase"
+                  class="w-full bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-lg">
+                  Purchase Tickets
+                </button>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

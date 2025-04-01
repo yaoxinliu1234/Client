@@ -3,55 +3,31 @@ defmodule ClientAppWeb.ClientLive do
   require Logger
 
   def mount(_params, _session, socket) do
-    socket = socket
-    |> assign(:ready, false)
-    |> assign(:capacity, 1)
-
-    {:ok, socket}
+    {:ok, assign(socket, ready: false, capacity: 1)}
   end
 
   def handle_event("mark_ready", %{"capacity" => capacity}, socket) do
-    capacity = String.to_integer(capacity)
-
-    # Send ready status through Redis
-    case send_ready_status("client_#{socket.id}", capacity) do
-      {:ok, _} ->
-        socket = socket
-        |> assign(:ready, true)
-        |> put_flash(:info, "Marked as ready with capacity #{capacity}")
-        {:noreply, socket}
-      {:error, error} ->
-        socket = put_flash(socket, :error, "Failed to mark as ready: #{inspect(error)}")
-        {:noreply, socket}
-    end
+    send_ready_status(socket, capacity)
   end
 
-  defp send_ready_status(client_id, capacity) do
-    # Connect to Redis
-    {:ok, conn} = Redix.start_link("redis://localhost:6379")
-
-    # Prepare the message
+  defp send_ready_status(socket, capacity) do
+    client_id = "client_#{socket.id}"
     message = Jason.encode!(%{
       client_id: client_id,
-      ready: true,
-      capacity: capacity
+      capacity: String.to_integer(capacity),
+      ready: true
     })
 
-    # Send the message to Redis
-    case Redix.command(conn, ["PUBLISH", "client_status", message]) do
-      {:ok, 1} ->
+    case Redix.pipeline(ClientApp.Redis, [
+      ["PUBLISH", "client_status", message]
+    ]) do
+      {:ok, [_subscribers]} ->
         Logger.info("✅ Successfully sent ready status to Redis")
         Logger.info("Message: #{message}")
-        Redix.stop(conn)
-        {:ok, "Message sent"}
-      {:ok, 0} ->
-        Logger.warn("⚠️ Message sent but no subscribers received it")
-        Redix.stop(conn)
-        {:error, "No subscribers"}
+        {:noreply, push_navigate(socket, to: "/waiting")}
       {:error, error} ->
-        Logger.error("❌ Error sending message: #{inspect(error)}")
-        Redix.stop(conn)
-        {:error, error}
+        Logger.error("❌ Failed to send ready status: #{inspect(error)}")
+        {:noreply, socket}
     end
   end
 end

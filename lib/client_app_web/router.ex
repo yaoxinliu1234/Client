@@ -17,6 +17,8 @@ defmodule ClientAppWeb.Router do
   scope "/", ClientAppWeb do
     pipe_through :browser
     live "/", ClientLive
+    live "/waiting", WaitingLive
+    live "/ticketbuyingpage", TicketBuyingLive
   end
 
   scope "/api", ClientAppWeb do

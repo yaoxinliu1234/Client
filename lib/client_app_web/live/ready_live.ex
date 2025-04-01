@@ -7,9 +7,10 @@ defmodule ClientAppWeb.ReadyLive do
   @impl true
   def mount(_params, session, socket) do
     if connected?(socket) do
-      # Subscribe to PubSub system
+      # Subscribe to both PubSub topics
       Phoenix.PubSub.subscribe(ClientApp.PubSub, "client_status")
-      Logger.info("Subscribed to client_status topic")
+      Phoenix.PubSub.subscribe(ClientApp.PubSub, "queue_status")
+      Logger.info("Subscribed to client_status and queue_status topics")
     end
 
     # Get or generate client ID from session
@@ -22,25 +23,36 @@ defmodule ClientAppWeb.ReadyLive do
       {:error, :not_found} -> %{ready: false, capacity: 1}
     end
 
-    {:ok, assign(socket,
-      ready: status.ready,
-      capacity: status.capacity,
-      client_id: client_id
-    )}
+    socket = socket
+    |> assign(:ready, status.ready)
+    |> assign(:capacity, status.capacity)
+    |> assign(:client_id, client_id)
+    |> assign(:socket_id, socket.id)
+
+    {:ok, socket}
   end
 
   @impl true
   def handle_event("mark_ready", _params, socket) do
     Logger.info("Mark as Ready clicked for client: #{socket.assigns.client_id}")
+
+    # Store the status in ETS
     ClientStorage.store_status(socket.assigns.client_id, true, 1, true, 1)
 
-    # Broadcast to both topics
+    # Prepare the payload with all necessary information
     payload = %{
       client_id: socket.assigns.client_id,
       ready: true,
       capacity: 1,
-      position: 1
+      socket_id: socket.id
     }
+
+    # Log the client ready status
+    Logger.info("✅ Client ready status received from Redis:")
+    Logger.info("Client ID: #{payload.client_id}")
+    Logger.info("Ready: #{payload.ready}")
+    Logger.info("Capacity: #{payload.capacity}")
+    Logger.info("Socket ID: #{payload.socket_id}")
 
     # Broadcast to client_status topic
     Phoenix.PubSub.broadcast(
@@ -68,15 +80,24 @@ defmodule ClientAppWeb.ReadyLive do
   @impl true
   def handle_event("mark_not_ready", _params, socket) do
     Logger.info("Mark as Not Ready clicked for client: #{socket.assigns.client_id}")
+
+    # Store the status in ETS
     ClientStorage.store_status(socket.assigns.client_id, false, 0, true, 1)
 
-    # Broadcast to both topics
+    # Prepare the payload with all necessary information
     payload = %{
       client_id: socket.assigns.client_id,
       ready: false,
       capacity: 0,
-      position: 1
+      socket_id: socket.id
     }
+
+    # Log the client not ready status
+    Logger.info("Client not ready status:")
+    Logger.info("Client ID: #{payload.client_id}")
+    Logger.info("Ready: #{payload.ready}")
+    Logger.info("Capacity: #{payload.capacity}")
+    Logger.info("Socket ID: #{payload.socket_id}")
 
     # Broadcast to client_status topic
     Phoenix.PubSub.broadcast(
@@ -98,7 +119,7 @@ defmodule ClientAppWeb.ReadyLive do
       }
     )
 
-    {:noreply, assign(socket, ready: false, capacity: 1)}
+    {:noreply, assign(socket, ready: false, capacity: 0)}
   end
 
   @impl true
@@ -116,26 +137,35 @@ defmodule ClientAppWeb.ReadyLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="container mx-auto p-4">
-      <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-2xl font-bold mb-4">Client Status</h2>
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+      <h1 class="text-4xl font-bold text-center mb-12">Client Page</h1>
 
-        <div class="mb-4">
-          <p class="text-lg">Status: <%= if @ready, do: "Ready", else: "Not Ready" %></p>
+      <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="mb-8">
+          <h2 class="text-2xl text-gray-700 mb-4">Current Status:</h2>
+          <div class="flex items-center">
+            <span class={[
+              "px-6 py-2 rounded-full text-lg font-medium",
+              @ready && "bg-green-100 text-green-800",
+              !@ready && "bg-red-100 text-red-800"
+            ]}>
+              <%= if @ready, do: "Ready", else: "Not ready" %>
+            </span>
+          </div>
         </div>
 
-        <div class="flex items-center space-x-4">
+        <div>
           <%= if !@ready do %>
             <button
               phx-click="mark_ready"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="w-full py-4 px-6 bg-[#4B75F3] hover:bg-[#3d61d9] text-white text-lg font-medium rounded-lg transition-colors duration-200"
             >
               Mark as Ready
             </button>
           <% else %>
             <button
               phx-click="mark_not_ready"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              class="w-full py-4 px-6 bg-red-500 hover:bg-red-600 text-white text-lg font-medium rounded-lg transition-colors duration-200"
             >
               Mark as Not Ready
             </button>

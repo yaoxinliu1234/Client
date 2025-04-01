@@ -10,12 +10,12 @@ defmodule ClientApp.Application do
     children = [
       # Start the Telemetry supervisor
       ClientAppWeb.Telemetry,
-      # Start the ETS-based storage
+      # Start the ETS-based client storage
       ClientApp.ClientStorage,
-      # Start the Redis PubSub
-      ClientApp.RedisPubSub,
+      # Start Redis connection
+      {Redix, name: ClientApp.Redis},
       # Start the PubSub system
-      Supervisor.child_spec({Phoenix.PubSub, name: ClientApp.PubSub}, id: :client_app_pubsub),
+      {Phoenix.PubSub, name: ClientApp.PubSub},
       # Start the Endpoint (http/https)
       ClientAppWeb.Endpoint
     ]

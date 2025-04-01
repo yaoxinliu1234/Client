@@ -53,11 +53,12 @@ defmodule ClientApp.MixProject do
       {:jason, "~> 1.3"},# For JSON encoding
       {:telemetry_poller, "~> 1.0"},
       {:poison, "~> 5.0"},
-    {:httpoison, "~> 1.8"},
+      {:httpoison, "~> 1.8"},
       {:gettext, "~> 0.26"},
       {:dns_cluster, "~> 0.1.1"},
       {:bandit, "~> 1.5"},
-      {:redix, "~> 1.3"},
+      {:redix, "~> 0.8.2"},
+      {:redix_pubsub, "~> 0.5.0"}
     ]
   end
 
