@@ -1,33 +1,52 @@
 defmodule ClientAppWeb.ClientLive do
   use ClientAppWeb, :live_view
+  alias ClientApp.{Client, QueueClient}
   require Logger
 
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, ready: false, capacity: 1)}
+    if connected?(socket) do
+      Client.subscribe()
+    end
+
+    {:ok, assign(socket,
+      ready: false,
+      capacity: 10,
+      client: nil,
+      status_updates: []
+    )}
   end
 
   def handle_event("mark_ready", %{"capacity" => capacity}, socket) do
-    send_ready_status(socket, capacity)
+    {capacity, _} = Integer.parse(capacity)
+    client = Client.new(capacity)
+    {:ok, updated_client} = Client.broadcast_status(client.token, :ready)
+
+    # Notify queue application
+    Task.start(fn ->
+      QueueClient.notify_status_change(client.token, :ready, capacity)
+    end)
+
+    {:noreply, assign(socket, client: updated_client, ready: true)}
   end
 
-  defp send_ready_status(socket, capacity) do
-    client_id = "client_#{socket.id}"
-    message = Jason.encode!(%{
-      client_id: client_id,
-      capacity: String.to_integer(capacity),
-      ready: true
-    })
+  def handle_event("toggle_status", _, socket) do
+    %{client: client} = socket.assigns
+    new_status = if client.status == :ready, do: :not_ready, else: :ready
+    {:ok, updated_client} = Client.broadcast_status(client.token, new_status)
 
-    case Redix.pipeline(ClientApp.Redis, [
-      ["PUBLISH", "client_status", message]
-    ]) do
-      {:ok, [_subscribers]} ->
-        Logger.info("✅ Successfully sent ready status to Redis")
-        Logger.info("Message: #{message}")
-        {:noreply, push_navigate(socket, to: "/waiting")}
-      {:error, error} ->
-        Logger.error("❌ Failed to send ready status: #{inspect(error)}")
-        {:noreply, socket}
-    end
+    # Notify queue application
+    Task.start(fn ->
+      QueueClient.notify_status_change(client.token, new_status, client.capacity)
+    end)
+
+    {:noreply, assign(socket, client: updated_client, ready: updated_client.status == :ready)}
   end
+
+  def handle_info({:status_update, message}, socket) do
+    updates = [message | socket.assigns.status_updates] |> Enum.take(10)
+    {:noreply, assign(socket, status_updates: updates)}
+  end
+
+  defp status_color(:ready), do: "text-green-600"
+  defp status_color(:not_ready), do: "text-yellow-600"
 end

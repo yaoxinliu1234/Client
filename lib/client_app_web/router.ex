@@ -16,7 +16,9 @@ defmodule ClientAppWeb.Router do
 
   scope "/", ClientAppWeb do
     pipe_through :browser
-    live "/", ClientLive
+
+    get "/", PageController, :home
+    live "/client", ClientLive
     live "/waiting", WaitingLive
     live "/ticketbuyingpage", TicketBuyingLive
   end
@@ -24,7 +26,7 @@ defmodule ClientAppWeb.Router do
   scope "/api", ClientAppWeb do
     pipe_through :api
 
-    get "/capacity_status", ClientController, :status
+    post "/client_ready", ClientController, :ready
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

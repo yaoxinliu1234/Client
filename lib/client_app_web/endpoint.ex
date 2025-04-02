@@ -7,7 +7,7 @@ defmodule ClientAppWeb.Endpoint do
   @session_options [
     store: :cookie,
     key: "_client_app_key",
-    signing_salt: "Xi87Lkpf",
+    signing_salt: "egj9rDFa",
     same_site: "Lax"
   ]
 
@@ -33,10 +33,6 @@ defmodule ClientAppWeb.Endpoint do
     plug Phoenix.CodeReloader
   end
 
-  plug Phoenix.LiveDashboard.RequestLogger,
-    param_key: "request_logger",
-    cookie_key: "request_logger"
-
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
@@ -48,5 +44,6 @@ defmodule ClientAppWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
+
   plug ClientAppWeb.Router
 end

@@ -15,9 +15,10 @@ config :client_app, ClientAppWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "EHXQ8OxnZebpP14JGye2eDo0tt1hSEdmJBoMrVIYSmrsS1Ff5oMKHoTMQRZt/xok",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:client_app, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:client_app, ~w(--watch)]}
-  ]
+    esbuild: {Esbuild, :install_and_run, [:client_app, ["--sourcemap=inline", "--watch"]]},
+    tailwind: {Tailwind, :install_and_run, [:client_app, ["--watch"]]}
+  ],
+  adapter: Phoenix.Endpoint.Cowboy2Adapter
 
 # ## SSL Support
 #

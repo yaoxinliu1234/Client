@@ -3,6 +3,7 @@ defmodule ClientAppWeb.ReadyLive do
   require Logger
   alias ClientApp.ClientNotifier
   alias ClientApp.ClientStorage
+  alias ClientApp.QueueClient
 
   @impl true
   def mount(_params, session, socket) do
@@ -54,6 +55,16 @@ defmodule ClientAppWeb.ReadyLive do
     Logger.info("Capacity: #{payload.capacity}")
     Logger.info("Socket ID: #{payload.socket_id}")
 
+    # Send message to queue server
+    Task.start(fn ->
+      case QueueClient.notify_status_change(payload.client_id, true, payload.capacity) do
+        :ok ->
+          Logger.info("✅ Successfully notified queue server")
+        {:error, reason} ->
+          Logger.error("❌ Failed to notify queue server: #{inspect(reason)}")
+      end
+    end)
+
     # Broadcast to client_status topic
     Phoenix.PubSub.broadcast(
       ClientApp.PubSub,
@@ -98,6 +109,16 @@ defmodule ClientAppWeb.ReadyLive do
     Logger.info("Ready: #{payload.ready}")
     Logger.info("Capacity: #{payload.capacity}")
     Logger.info("Socket ID: #{payload.socket_id}")
+
+    # Send message to queue server
+    Task.start(fn ->
+      case QueueClient.notify_status_change(payload.client_id, false, payload.capacity) do
+        :ok ->
+          Logger.info("✅ Successfully notified queue server")
+        {:error, reason} ->
+          Logger.error("❌ Failed to notify queue server: #{inspect(reason)}")
+      end
+    end)
 
     # Broadcast to client_status topic
     Phoenix.PubSub.broadcast(
