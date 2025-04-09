@@ -33,4 +33,10 @@ defmodule ClientAppWeb.ClientController do
       required: ["client_id", "ready", "capacity"]
     })
   end
+
+  def handle_queue_redirect(conn, %{"client_id" => client_id, "queue_token" => token}) do
+    # No verification needed as per requirements
+    # Just redirect to ticket buying page
+    redirect(conn, to: ~p"/ticketbuyingpage?client_id=#{client_id}&token=#{token}")
+  end
 end

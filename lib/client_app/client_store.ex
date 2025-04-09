@@ -8,13 +8,7 @@ defmodule ClientApp.ClientStore do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
   end
 
-  def register_client(token, capacity) do
-    client = %{
-      token: token,
-      capacity: capacity,
-      status: :not_ready,
-      timestamp: DateTime.utc_now()
-    }
+  def register_client(token, client) do
     GenServer.call(__MODULE__, {:register_client, token, client})
   end
 

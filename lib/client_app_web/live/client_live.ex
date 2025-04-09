@@ -21,9 +21,9 @@ defmodule ClientAppWeb.ClientLive do
     client = Client.new(capacity)
     {:ok, updated_client} = Client.broadcast_status(client.token, :ready)
 
-    # Notify queue application
+    # Notify queue application with all tokens
     Task.start(fn ->
-      QueueClient.notify_status_change(client.token, :ready, capacity)
+      QueueClient.notify_status_change(updated_client)
     end)
 
     {:noreply, assign(socket, client: updated_client, ready: true)}
@@ -34,9 +34,9 @@ defmodule ClientAppWeb.ClientLive do
     new_status = if client.status == :ready, do: :not_ready, else: :ready
     {:ok, updated_client} = Client.broadcast_status(client.token, new_status)
 
-    # Notify queue application
+    # Notify queue application with updated client
     Task.start(fn ->
-      QueueClient.notify_status_change(client.token, new_status, client.capacity)
+      QueueClient.notify_status_change(updated_client)
     end)
 
     {:noreply, assign(socket, client: updated_client, ready: updated_client.status == :ready)}

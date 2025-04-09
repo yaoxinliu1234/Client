@@ -21,6 +21,7 @@ defmodule ClientAppWeb.Router do
     live "/client", ClientLive
     live "/waiting", WaitingLive
     live "/ticketbuyingpage", TicketBuyingLive
+    get "/queue_redirect", ClientController, :handle_queue_redirect
   end
 
   scope "/api", ClientAppWeb do

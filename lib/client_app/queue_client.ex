@@ -2,12 +2,13 @@ defmodule ClientApp.QueueClient do
   require Logger
   @queue_url "http://localhost:4000"
 
-  def notify_status_change(client_token, status, capacity) do
+  def notify_status_change(client) do
     url = "#{@queue_url}/api/client_ready"
     body = Jason.encode!(%{
-      client_id: client_token,
-      ready: status == :ready,
-      capacity: capacity
+      client_id: client.token,
+      ready: client.status == :ready,
+      capacity: client.capacity,
+      tokens: client.tokens
     })
 
     # Convert headers to charlists as required by :httpc

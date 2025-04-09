@@ -2,11 +2,24 @@ defmodule ClientApp.Client do
   alias ClientApp.ClientStore
   @topic "client_status"
 
-  defstruct [:token, :capacity, :status]
+  defstruct [:token, :capacity, :status, :tokens, :timestamp]
 
   def new(capacity) when is_integer(capacity) and capacity > 0 do
-    token = generate_token()
-    ClientStore.register_client(token, capacity)
+    # Generate primary token and additional tokens for capacity
+    primary_token = generate_token()
+    additional_tokens = Enum.map(1..capacity, fn _i -> generate_token() end)
+    
+    # Create client with all tokens
+    client = %{
+      token: primary_token,
+      capacity: capacity,
+      status: :not_ready,
+      tokens: additional_tokens,
+      timestamp: DateTime.utc_now()
+    }
+    
+    # Register in store
+    ClientStore.register_client(primary_token, client)
   end
 
   def broadcast_status(token, status) when status in [:ready, :not_ready] do
