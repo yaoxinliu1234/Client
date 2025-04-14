@@ -11,7 +11,7 @@ defmodule ClientAppWeb.WaitingLive do
     end
   end
 
-  def handle_info({:status_update, %{status: status, token: token, capacity: capacity} = client}, socket) do
+  def handle_info({:status_update, %{status: status, token: token, capacity: _capacity} = client}, socket) do
     Logger.info("Received status update for client: #{token} with status: #{status}")
     {:noreply, update(socket, :clients, &[client | &1])}
   end

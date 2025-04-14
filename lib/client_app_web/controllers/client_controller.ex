@@ -5,7 +5,7 @@ defmodule ClientAppWeb.ClientController do
     json(conn, %{status: "ok"})
   end
 
-  def ready(conn, %{"client_id" => client_id, "ready" => ready, "capacity" => capacity}) do
+  def ready(conn, %{"client_id" => client_id, "ready" => ready, "capacity" => _capacity}) do
     case ClientApp.Client.broadcast_status(client_id, if(ready, do: :ready, else: :not_ready)) do
       {:ok, client} ->
         json(conn, %{

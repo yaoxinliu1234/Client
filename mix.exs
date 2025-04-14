@@ -44,7 +44,8 @@ defmodule ClientApp.MixProject do
       {:swoosh, "~> 1.3"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:esbuild, "~> 0.8", runtime: Mix.env() == :dev},
-      {:tailwind, "~> 0.2", runtime: Mix.env() == :dev}
+      {:tailwind, "~> 0.2", runtime: Mix.env() == :dev},
+      {:httpoison, "~> 2.0"}
     ]
   end
 

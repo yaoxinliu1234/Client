@@ -1,7 +1,6 @@
 defmodule ClientAppWeb.ReadyLive do
   use ClientAppWeb, :live_view
   require Logger
-  alias ClientApp.ClientNotifier
   alias ClientApp.ClientStorage
   alias ClientApp.QueueClient
 
