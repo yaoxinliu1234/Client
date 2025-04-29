@@ -34,9 +34,13 @@ defmodule ClientAppWeb.ClientController do
     })
   end
 
-  def handle_queue_redirect(conn, %{"client_id" => client_id, "queue_token" => token}) do
-    # No verification needed as per requirements
-    # Just redirect to ticket buying page
-    redirect(conn, to: ~p"/ticketbuyingpage?client_id=#{client_id}&token=#{token}")
+  def handle_queue_redirect(conn, %{"name" => name, "queue_token" => token}) do
+    # Redirect to welcome page with name from queue
+    redirect(conn, to: ~p"/welcome?name=#{name}&token=#{token}")
+  end
+
+  def handle_queue_redirect(conn, %{"queue_token" => token}) do
+    # Fallback if name is not provided
+    redirect(conn, to: ~p"/welcome?token=#{token}")
   end
 end
